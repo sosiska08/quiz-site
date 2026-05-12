@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Народы России — Викторина</title>
+
+<style>
+
+body{
+    margin:0;
+    padding:0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#1e3c72,#2a5298);
+    color:white;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.container{
+    width:90%;
+    max-width:800px;
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    border-radius:20px;
+    padding:30px;
+    box-shadow:0 0 20px rgba(0,0,0,0.3);
+}
+
+h1{
+    text-align:center;
+    margin-bottom:10px;
+}
+
+.description{
+    text-align:center;
+    margin-bottom:30px;
+    color:#ddd;
+}
+
+.question{
+    margin-bottom:25px;
+}
+
+.question h2{
+    font-size:20px;
+}
+
+.answers button{
+    width:100%;
+    margin-top:10px;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    background:white;
+    color:black;
+    font-size:16px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.answers button:hover{
+    transform:scale(1.02);
+}
+
+.correct{
+    background:#4CAF50 !important;
+    color:white !important;
+}
+
+.wrong{
+    background:#f44336 !important;
+    color:white !important;
+}
+
+#nextBtn{
+    margin-top:20px;
+    width:100%;
+    padding:15px;
+    border:none;
+    border-radius:12px;
+    background:#ffd700;
+    color:black;
+    font-size:18px;
+    cursor:pointer;
+    display:none;
+}
+
+#result{
+    text-align:center;
+    font-size:24px;
+    margin-top:20px;
+}
+
+.progress{
+    text-align:center;
+    margin-bottom:20px;
+    color:#ccc;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Народы России</h1>
+
+<div class="description">
+Викторина: традиции, праздники и обычаи
+</div>
+
+<div class="progress" id="progress"></div>
+
+<div id="quiz"></div>
+
+<button id="nextBtn">Следующий вопрос</button>
+
+<div id="result"></div>
+
+</div>
+
+<script>
+
+const questions = [
+
+{
+question: "Какой символ русского гостеприимства считается традиционным?",
+answers: ["Хлеб-соль","Самовар","Лапти","Блины"],
+correct: 0
+},
+
+{
+question: "Как называется татарское сладкое блюдо из теста и мёда?",
+answers: ["Хинкал","Чак-чак","Буузы","Борцоки"],
+correct: 1
+},
+
+{
+question: "Как называется калмыцкий чай?",
+answers: ["Айран","Джомба","Кумыс","Морс"],
+correct: 1
+},
+
+{
+question: "Какой праздник отмечают татары и башкиры после посевных работ?",
+answers: ["Масленица","Ысыах","Сабантуй","Цаган Сар"],
+correct: 2
+},
+
+{
+question: "Что чаще всего передают народные сказки?",
+answers: ["Рекламу","Мудрость и ценности","Новости","Законы"],
+correct: 1
+},
+
+{
+question: "Как называется якутский праздник лета?",
+answers: ["Ысыах","Навруз","Сагаалган","Курбан-байрам"],
+correct: 0
+},
+
+{
+question: "Что объединяет традиции разных народов России?",
+answers: ["Одинаковая одежда","Общие человеческие ценности","Один язык","Одинаковая кухня"],
+correct: 1
+},
+
+{
+question: "Что помогает сохранить культуру народа?",
+answers: ["Традиции и язык","Только интернет","Только города","Только музыка"],
+correct: 0
+},
+
+{
+question: "Какой праздник связан с проводами зимы?",
+answers: ["Сабантуй","Масленица","Ысыах","Цаган Сар"],
+correct: 1
+},
+
+{
+question: "Почему Россию называют многонациональной страной?",
+answers: ["Из-за размера территории","Потому что в ней живут разные народы","Из-за климата","Из-за большого количества городов"],
+correct: 1
+}
+
+];
+
+const quiz = document.getElementById("quiz");
+const nextBtn = document.getElementById("nextBtn");
+const result = document.getElementById("result");
+const progress = document.getElementById("progress");
+
+let currentQuestion = 0;
+let score = 0;
+
+function showQuestion(){
+
+nextBtn.style.display = "none";
+
+const q = questions[currentQuestion];
+
+progress.innerHTML = `Вопрос ${currentQuestion+1} из ${questions.length}`;
+
+quiz.innerHTML = `
+<div class="question">
+<h2>${q.question}</h2>
+<div class="answers">
+${q.answers.map((answer,index)=>
+`<button onclick="selectAnswer(${index})">${answer}</button>`
+).join("")}
+</div>
+</div>
+`;
+
+}
+
+function selectAnswer(index){
+
+const buttons = document.querySelectorAll(".answers button");
+
+buttons.forEach(btn => btn.disabled = true);
+
+if(index === questions[currentQuestion].correct){
+
+buttons[index].classList.add("correct");
+score++;
+
+}else{
+
+buttons[index].classList.add("wrong");
+buttons[questions[currentQuestion].correct].classList.add("correct");
+
+}
+
+nextBtn.style.display = "block";
+
+}
+
+nextBtn.onclick = () => {
+
+currentQuestion++;
+
+if(currentQuestion < questions.length){
+
+showQuestion();
+
+}else{
+
+showResult();
+
+}
+
+};
+
+function showResult(){
+
+quiz.innerHTML = "";
+nextBtn.style.display = "none";
+progress.innerHTML = "";
+
+let text = "";
+
+if(score >= 9){
+
+text = "Отличный результат!";
+
+}else if(score >= 6){
+
+text = "Хороший результат!";
+
+}else{
+
+text = "Попробуйте ещё раз!";
+
+}
+
+result.innerHTML = `
+Вы ответили правильно на ${score} из ${questions.length}<br><br>
+${text}
+`;
+
+}
+
+showQuestion();
+
+</script>
+
+</body>
+</html>
